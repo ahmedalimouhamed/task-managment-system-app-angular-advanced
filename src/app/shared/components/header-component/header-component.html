@@ -1,0 +1,36 @@
+<header class="app-header">
+    <div class="header-content">
+        <div class="header-brand">
+            <h1>TaskMaster</h1>
+            <span class="app-sbtitle">Gestionnaire de tâche intelligent</span>
+        </div>
+    </div>
+
+    <div class="header-date">
+        <span class="date-icon"></span>
+        <span class="current-date">{{ getFormattedDate() }}</span>
+    </div>
+
+    <div class="header-stats">
+        <div class="stat-item">
+            <div class="stat-number">{{ stats().total }}</div>
+            <span class="stat-label">Total</span>
+        </div>
+
+        <div class="stat-item">
+            <div class="stat-number">{{ stats().completed }}</div>
+            <span class="stat-label">Terminées</span>
+        </div>
+
+        <div class="stat-item urgent">
+            <div class="stat-number">{{ stats().overdue }}</div>
+            <span class="stat-label">En retard</span>
+        </div>
+    </div>
+
+    <div class="header-actions">
+        <button class="btn-seed"(click)="seedSampleData()" title="Charger des données de démonstration">
+            Donnés Test
+        </button>
+    </div>
+</header>

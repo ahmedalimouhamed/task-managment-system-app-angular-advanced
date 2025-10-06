@@ -1,0 +1,226 @@
+<div class="dashboard">
+    <header class="dashboard-header">
+        <div class="header-content">
+            <h1>Tableau de bord</h1>
+            <p>Vue d'ensemble de votre productivité</p>
+        </div>
+        <div class="hrader-action">
+            <a routerLink="/tasks/new" class="btn-primary">
+                + Nouvelle Tâche
+            </a>
+        </div>
+    </header>
+
+    <section class="stats-section">
+        <div class="stats-grid">
+            <div class="stat-card total">
+                <div class="stat-icon"></div>
+                <h3 class="stat-info">Total des taches</h3>
+                <span class="stat-number">{{stats().total}}</span>
+            </div>
+
+            <div class="stat-card completed">
+                <div class="stat-icon"></div>
+                <div class="stat-info">
+                    <h3>Terminées</h3>
+                    <span class="stat-number">{{ stats().completed }}</span>
+                </div>
+            </div>
+    
+            <div class="stat-card progress">
+                <div class="stat-icon"></div>
+                <div class="stat-info">
+                    <h3>En cours</h3>
+                    <span class="stat-number">{{stats().inProgress}}</span>
+                </div>
+            </div>
+    
+            <div class="stat-card overdue">
+                <div class="stat-icon"></div>
+                <div class="stat-info">
+                    <h3>En Retard</h3>
+                    <span class="stat-number">{{stats().overdue}}</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="progress-section">
+            <div class="progress-header">
+                <h3>Progression Globale</h3>
+                <span class="percentage">{{ getCompletionPercentage() }}%</span>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progrss-fill" [style.with.%]="getCompletionPercentage()"></div>
+            </div>
+
+            <div class="productivity-score">
+                <div class="score-header">
+                    <h4>Score productivité</h4>
+                    <span class="score-value">{{ getProductivityScore() }} / 100</span>
+                </div>
+
+                <div class="score-bar">
+                    <div class="score-fill" [style.width.%]="getProductivityScore()"></div>
+                </div>
+
+                <p class="score-level">{{getProductivityLevel()}}</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="dachboard-content">
+        <section class="dachboard-section urgent-tasks">
+            <div class="section-header">
+                <h2>Taches Urgentes</h2>
+                <span class="section-badge">{{urgentTasks().length}}</span>
+            </div>
+
+            <div class="tasks-list">
+                <div *ngFor="let task of urgentTasks()" class="task-card urgent">
+                    <div class="task-main">
+                        <h4>{{ task.title }}</h4>
+                        <p class="task-description">{{ task.description | slice:0:80}}{{ task.description.length > 80 ? '...' : '' }}</p>
+                    </div>
+
+                    <div class="task-meta">
+                        <span class="priority-badge" [style.bachground-color]="getPriorityColor(task.priority)">
+                            {{task.priority}}
+                        </span>
+
+                        <span class="due-date">
+                            {{formatDate(task.dueDate)}}
+                        </span>
+                    </div>
+
+                    <div class="task-actions">
+                        <a routerLink="['/tasks', task.id]" class="btn-link">Voir</a>
+                    </div>
+                </div>
+
+                <div *ngIf="urgentTasks().length === 0" class="empty-state">
+                    <div class="empty-icon"></div>
+                    <p>Aucune tâche urgente!</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="dashboard-section overdue-tasks">
+            <div class="section-header">
+                <h2>Taches en ratard</h2>
+                <span class="section-badge danger">{{overdueTasks().length}}</span>
+            </div>
+
+            <div class="tasks-list">
+                <div *ngFor="let task of overdueTasks()" class="task-card overdue">
+                    <div class="task-main">
+                        <h4>{{ task.title }}</h4>
+                        <p class="task-description">{{ task.description | slice:0:80 }}{{ task.description.length > 80 ? '...' : '' }}</p>
+                    </div>
+
+                    <div class="task-meta">
+                        <span class="sttus overdue"></span>
+                        <span class="due-date overdue">
+                            {{ formatDate(task.dueDate) }}
+                        </span>
+                    </div>
+
+                    <div class="task-actions">
+                        <a [routerLink]="['/tasks', task.id]" class="btn-link">Voir</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="dashboard-section recent-tasks">
+            <div class="section-header">
+                <h2>Taches Récentes</h2>
+                <a routerLink="/tasks" class="view-all">Voir tout</a>
+            </div>
+
+            <div class="tasks-list">
+                <div *ngFor="let task of recentTasks()" class="task-card">
+                    <div class="task-header">
+                        <h4 [class.completed]="task.status === 'completed'">{{task.title}}</h4>
+                        <span class="status-icon">{{ getStatusIcon(task.status) }}</span>
+                    </div>
+
+                    <p class="task-description">{{ task.description | slice:0:100 }}{{ task.description.length > 100 ? '...' : '' }}</p>
+
+                    <div class="task-footer">
+                        <span class="priority" [style.background-color]="getPriorityColor(task.priority)">
+                            {{ task.priority }}
+                        </span>
+
+                        <span *ngIf="task.dueDate" class="due-date" [class.overdue]="isOverdue(task)">
+                            {{ formatDate(task.dueDate) }}
+                        </span>
+                    </div>
+                </div>
+
+                <div *ngIf="recentTasks().length === 0" class="empty-state">
+                    <div class="empty-icon"></div>
+                    <p>Aucune Tache récente</p>
+                    <a routerLink="/task/nes" class="btn-primary small">Créer une tâche</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="dashboard-section quick-stats">
+            <div class="section-header">
+                <h2>Statistiques Rapides</h2>
+            </div>
+
+            <div class="stats-cards">
+                <div class="mini-stat">
+                    <div class="mini-stat-value">{{ stats().todo }}</div>
+                    <div class="mini-stat-label">A faire</div>
+                </div>
+
+                <div class="mini-stat">
+                    <div class="mini-stat-value">{{ stats().inProgress }}</div>
+                    <div class="mini-stat-label">En cours</div>
+                </div>
+
+                <div class="mini-stat">
+                    <div class="mini-stat-value">{{ getCompletionPercentage() }}%</div>
+                    <div class="mini-stat-label">Complétion</div>
+                </div>
+
+                <div class="mini-stat">
+                    <div class="mini-stat-value">{{ getProductivityScore() }}</div>
+                    <div class="mini-stat-label">Productivité</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <section class="quick-actions-section">
+        <h2>Actions Rapides</h2>
+        <div class="actions-grid">
+            <a routerLink="/tasks/new" class="action-card">
+                <span class="action-icon">+</span>
+                <span class="action-title">Nouvelle Tâche</span>
+                <span class="action-desctiption">Créer une nouvelle tâche</span>
+            </a>
+
+            <a routerLink="/tasks" class="action-card">
+                <span class="action-icon"></span>
+                <span class="action-title">Toutes les tâches</span>
+                <span class="action-description">Voir l liste complète</span>
+            </a>
+
+            <a routerLink="/tasks" [queryParams]="{status:'todo'}" class="action-card">
+                <span class="action-icon"></span>
+                <span class="action-title">Tâches à faire</span>
+                <span class="action-description">Voir les tâches en attente</span>
+            </a>
+
+            <a routerLink="/tasks" [queryParams]="{priority:'high'}" class="action-card">
+                <span class="action-icon"></span>
+                <span class="action-title">Tâches Importantes</span>
+                <span class="action-description">Prioroté haute uniquement</span>
+            </a>
+        </div>
+    </section>
+</div>

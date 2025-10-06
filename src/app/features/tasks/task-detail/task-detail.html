@@ -1,0 +1,181 @@
+<div class="task-detail">
+    <div *ngIf="isLoading()" class="loading">
+        <div class="loading-spinner"></div>
+        <p>Chargement de la tâche...</p>
+    </div>
+
+    <div *ngIf="task() && !isLoading()" class="task-content">
+        <header class="task-header">
+            <button class="btn-back" routerLink="/tasks">Retour aux taches</button>
+
+            <div class="header-actions">
+                <button class="btn-secondary" (click)="copyTaskLink()" title="Copier le lien">
+                    🔗
+                </button>
+                <a [routerLink]="['/tasks', task()?.id, 'edit']" class="btn-secondary">
+                    ✏️ Modifier
+                </a>
+                <button class="btn-danger" (click)="deleteTask()" title="Supprimer">
+                    🗑️ Supprimer
+                </button>
+            </div>
+        </header>
+
+        <div class="task-main">
+            <section class="task-info">
+                <div class="status-toggle">
+                    <label class="toggle-switch">
+                        <input 
+                            type="checkbox"
+                            [checked]="task()?.status === 'completed'"
+                            (change)="toggleStatus()"
+                        >
+                        <span class="slider"></span>
+                    </label>
+                    <span class="toggle-label">
+                         {{task()?.status === 'completed' ? getStatusIcon('completed')+' terminée' : getStatusIcon('in-progress')+' en cours'}}
+                    </span>
+                </div>
+    
+                <h1 [class.completed]="task()?.status==='completed'">{{task()?.title}}</h1>
+    
+                <div class="description-section">
+                    <h3>Description</h3>
+                    <p class="description">{{task()?.description}}</p>
+                </div>
+    
+                <div class="metadata-grid">
+                    <div class="metadata-itel">
+                        <label>Priority</label>
+                        <div class="priority-actions">
+                            <span
+                                class="priority-badge"
+                                [style.background-color]="getPriorityColor(task()?.priority || 'medium')"
+                            >
+                                {{task()?.priority}}
+                            </span>
+                            <div class="prioroty-options">
+                                <button
+                                    *ngFor="let priority of priorities"
+                                    class="priority-option"
+                                    [class.active]="task()?.priority === priority"
+                                    [style.background-color]="getPriorityColor(priority)"
+                                    (click)="updatePriority(priority)"
+                                ></button>
+                            </div>
+                        </div>
+                    </div>
+    
+                    <div class="metadata-item">
+                        <label>Statut</label>
+                        <div class="status-actions">
+                            <div class="status-badge">
+                                {{ getStatusIcon(task()?.status || 'todo') }} {{ task()?.status }}
+                            </div>
+    
+                            <div class="status-options">
+                                <button
+                                    *ngFor="let status of statuses"
+                                    class="status-option"
+                                    [class.active] = "task()?.status === status"
+                                    (click)="updateStatus(status)"
+                                >
+                                    {{getStatusIcon(status)}} {{status}}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+    
+                    <div class="metadata-item">
+                        <label>Echéance</label>
+                        <div class="due-date-info" [class.overdue]="isOverdue()">
+                            <span class="date">{{ formatDate(task()?.dueDate!) }}</span>
+                            <span *ngIf="task()?.dueDate" class="days-left">
+                                {{getDayUntilDue() > 0 ? getDayUntilDue()+ ' jour(s) restant(s)' : 'Echéance dépassée'}}
+                            </span>
+                        </div>
+                    </div>
+    
+                    <div class="medatada-item">
+                        <label>céée le</label>
+                        <span class="created-date">{{ task()?.createdAt | date: 'dd/MM/yyyy à HH:mm' }}</span>
+                    </div>
+                </div>
+    
+                <div class="tags-section" *ngIf="task()?.tags && task()?.tags!.length > 0">
+                    <h3>Tags</h3>
+                    <div class="tags-list">
+                        <span
+                            *ngFor="let tag of task()?.tags"
+                            class="tag"
+                            [style.background-color]="utilsService.generateColorFromString(tag)"
+                        >   
+                            {{tag}}
+                        </span>
+                    </div>
+                </div>
+            </section>
+
+            <aside class="task-sidebar">
+                <div class="sidebar-section">
+                    <h3>Actions Rapides</h3>
+                    <div class="quick-actions">
+                        <button 
+                            class="action-btn"
+                            (click)="toggleStatus()"
+                        >
+                            {{task()?.status === 'completed' ? 'Remettre en cours' : 'Marquer comme terminée'}}
+                        </button>
+
+                        <a
+                            [routerLink]="['/tasks', task()?.id, 'edit']" 
+                            class="action-btn secondary"
+                        >
+                            Modifier
+                        </a>
+
+                        <button
+                            class="action-btn danger"
+                            (class)="deleteTask()"
+                        >
+                            Supprimer
+                        </button>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Statistiques</h3>
+                    <div class="task-stats">
+                        <div class="stat">
+                            <span class="stat-label">Durée de création</span>
+                            <span class="stat-value">
+                                {{utilsService.formatDate(task()?.createdAt!)}}
+                            </span>
+                        </div>
+
+                        <div class="stat">
+                            <span class="stat-label">Dernière modification</span>
+                            <span class="stat-value">
+                                {{utilsService.formatDate(task()?.updatedAt!)}}
+                            </span>
+                        </div>
+
+                        <div *ngIf="task()?.completedAt" class="stat">
+                            <span class="stat-label">Terminée le</span>
+                            <span class="stat-value">
+                                {{task()?.completedAt | date:'dd/MM/yyyy'}}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <div *ngIf="!task() && !isLoading()" class="not-found">
+        <div class="not-found-icon">?</div>
+        <h2>Tache non trouvée</h2>
+        <p>La tâche que vous recherchez n'existe pas ou a été supprimée</p>
+        <a routerLink="/tasks" class="btn-primary">Retour aux tâches</a>
+    </div>
+</div>

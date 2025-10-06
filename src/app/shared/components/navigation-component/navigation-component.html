@@ -1,0 +1,14 @@
+<div class="main-nav">
+    <div class="nav-list">
+        <li *ngFor="let item of navItems" class="nav-item">
+            <a 
+                [routerLink] = "item.path"
+                class="nav-link"
+                [class.active]="isActive(item.path, item.exact)"
+            >
+                <span class="nav-icon">{{ item.icon }}</span>
+                <span class="nav-label">{{ item.label }}</span>
+            </a>
+        </li>
+    </div>
+</div>

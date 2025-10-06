@@ -1,0 +1,150 @@
+<div class="task-form">
+    <header class="form-header">
+        <h1>{{ isEditMode ? 'Modifier la Tâche' : 'Nouvell Tâche' }}</h1>
+        <p>{{ isEditMode ? 'Modifiez les details de votre tâche' : 'Créer une nouvelle tĉhe à accomplir' }}</p>
+    </header>
+
+    <form [formGroup]="taskForm" (ngSubmit)="onSubmit()" class="form-container">
+        <div class="form-group">
+            <label for="titre">Titre *</label>
+            <input 
+                type="text"
+                id="title"
+                formControlName="title"
+                placeholder="Ex: réunion importante avec l'équipe"
+                [class.error]="taskForm.get('title')?.invalid && taskForm.get('title')?.touched"
+            >
+            <div class="validation-errors" *ngIf="taskForm.get('title')?.invalid && taskForm.get('title')?.touched">
+                <span *ngIf="taskForm.get('title')?.errors?.['requied']">X le titre est requis</span>
+                <span *ngIf="taskForm.get('title')?.errors?.['minlength']">X Minimum 3 caractères</span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea 
+                id = "description"
+                formControlName = "description"
+                rows = "4"
+                placeholder="Décrivez les détails de la tâche..."
+                [class.error]="taskForm.get('description')?.invalid && taskForm.get('description')?.touched"
+            ></textarea>
+            <div class="char-count">
+                {{taskForm.get('description')?.value?.length || 0}} / 10
+            </div>
+
+            <div class="validation-errors" *ngIf="taskForm.get('description')?.invalid && taskForm.get('description')?.touched">
+                <span *ngIf="taskForm.get('description')?.errors?.['required']">X La description est requise</span>
+                <span *ngIf="taskForm.get('description')?.errors?.['minlength']">X Minimum 10 caracères</span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Priorité</label>
+                <div class="options-grid">
+                    <label 
+                        *ngFor="let priority of priorities"
+                        class="option-card"
+                        [class.selected] = "taskForm.get('priority')?.value === priority.value"
+                    >
+                        <input 
+                            type="radio"
+                            formControlName="priority"
+                            [value]="priority.value"
+                        >
+                        <div class="option-content">
+                            <span class="option-icon">{{priority.label.split(' ')[0]}}</span>
+                            <span class="option-label">{{priority.label.split(' ')[1]}}</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Statut *</label>
+                <div class="option-grid">
+                    <label 
+                        *ngFor="let status of statuses"
+                        class="option-card"
+                        [class.selected]="taskForm.get('status')?.value === status.value"
+                    >
+                        <input 
+                            type="radio" 
+                            formControlName="status"
+                            [value]="status.value"
+                        >
+                            <div class="option-content">
+                                <span class="option-icon">{{ status.icon }}</span>
+                                <span class="option-label">{{ status.label }}</span>
+                            </div>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="dueDate">Date d'échéance</label>
+            <input 
+                type="date"
+                id="dueDate"
+                formControlName="dueDate"
+                [min]="today"
+            >
+            <div class="hint">Laisser vide si aucunedate limite</div>
+        </div>
+
+        <div class="form-group">
+            <label>Tags</label>
+            <div class="tags-selector">
+                <button
+                    type="button"
+                    *ngFor="let tag of availableTags()"
+                    class="tag-option"
+                    [class.selected]="taskForm.get('tags')?.value.includes(tag)"
+                    (click)="toggleTag(tag)"
+                    [style.background-color]="utilsService.generateColorFromString(tag)"
+                >
+                    {{tag}}
+                </button>
+            </div>
+
+            <div class="new-tag-input">
+                <input 
+                    type="text"
+                    placeholder="Ajouter un nouveau tag..."
+                    (keydown.enter)="addNewTag($event)"
+                >
+                <button type="button" (click)="addNewTag($event)">+</button>
+            </div>
+
+            <div class="selected-tags" *ngIf="taskForm.get('tags')?.value.length > 0">
+                <h4>Tags sélectionnées</h4>
+                <div class="tags-list">
+                    <span
+                        *ngFor="let tag of taskForm.get('tags')?.value"
+                        class="selected-tag"
+                        [style.background-color]="utilsService.generateColorFromString(tag)"
+                    >
+                        {{tag}}
+                        <button type="button" (click)="toggleTag(tag)">X</button>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="button" class="btn-secondary" (click)="cancel()">
+                Annuler
+            </button>
+
+            <button
+                type="submit"
+                class="btn-primary"
+                [disabled]="taskForm.invalid"
+            >
+                {{isEditMode ? 'Sauvgarder' : 'Créer la Tâche'}}
+            </button>
+        </div>
+    </form>
+</div>
