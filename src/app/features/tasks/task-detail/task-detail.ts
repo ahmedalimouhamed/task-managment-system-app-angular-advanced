@@ -47,7 +47,7 @@ export class TaskDetail implements OnInit {
     const currentTask = this.task();
     if(!currentTask) return;
     const newStatus = currentTask.status === 'completed' ? 'todo' : 'completed';
-    this.taskService.updatTask(currentTask.id, {status: newStatus});
+    this.taskService.updateTask(currentTask.id, {status: newStatus});
 
     this.loadTask(currentTask.id);
     this.notificationService.success(
@@ -60,7 +60,7 @@ export class TaskDetail implements OnInit {
     const currentTask = this.task();
     if(!currentTask) return;
 
-    this.taskService.updatTask(currentTask.id, {priority});
+    this.taskService.updateTask(currentTask.id, {priority});
     this.loadTask(currentTask.id);
 
     this.notificationService.success('Piorité mise à jour', 'la priorité a été modifiée')
@@ -70,7 +70,7 @@ export class TaskDetail implements OnInit {
     const currentTask = this.task();
     if(!currentTask) return;
 
-    this.taskService.updatTask(currentTask.id, {status});
+    this.taskService.updateTask(currentTask.id, {status});
     this.loadTask(currentTask.id);
 
     this.notificationService.success('Statut mis à jour', 'le statut a été modifié');

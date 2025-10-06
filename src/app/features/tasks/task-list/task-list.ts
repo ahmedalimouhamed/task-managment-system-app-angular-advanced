@@ -8,10 +8,22 @@ import { UtilsService } from '../../../core/services/utils-service';
 import { Task, TaskFilters } from '../../../models/task';
 import { RouterLink } from "@angular/router";
 import { SeedService } from '../../../core/services/seed-service';
+import { PriorityColorPipe } from '../../../shared/pipes/priority-color-pipe';
+import { StatusIconPipe } from '../../../shared/pipes/status-icon-pipe';
+import { FormatDatePipe } from '../../../shared/pipes/format-date-pipe';
+import { TruncatePipe } from '../../../shared/pipes/truncate-pipe';
 
 @Component({
   selector: 'app-task-list',
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [
+    CommonModule, 
+    ReactiveFormsModule, 
+    RouterLink,
+    PriorityColorPipe,
+    StatusIconPipe,
+    FormatDatePipe,
+    TruncatePipe
+  ],
   templateUrl: './task-list.html',
   styleUrl: './task-list.scss'
 })
@@ -74,7 +86,7 @@ export class TaskList implements OnInit {
 
   toggleTaskStatus(task: Task): void{
     const newStatus = task.status === 'completed' ? 'todo' : 'completed';
-    this.taskService.updatTask(task.id, {status:newStatus});
+    this.taskService.updateTask(task.id, {status:newStatus});
 
     this.notificationService.success(
       'Statut mis à jour',

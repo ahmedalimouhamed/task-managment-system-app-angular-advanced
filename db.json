@@ -1,0 +1,49 @@
+{
+  "tasks": [
+    {
+      "id": "1",
+      "title": "Planifier le projet Angular",
+      "description": "Créer la structure et les composants principaux de l'application",
+      "priority": "high",
+      "status": "completed",
+      "dueDate": "2024-01-15T00:00:00.000Z",
+      "tags": [
+        "work",
+        "angular"
+      ],
+      "createdAt": "2024-01-10T08:00:00.000Z",
+      "updatedAt": "2024-01-12T10:30:00.000Z",
+      "completedAt": "2024-01-12T10:30:00.000Z"
+    },
+    {
+      "id": "2",
+      "title": "Faire les courses",
+      "description": "Acheter des fruits, légumes et produits ménagers pour la semaine",
+      "priority": "medium",
+      "status": "todo",
+      "dueDate": "2024-01-20T00:00:00.000Z",
+      "tags": [
+        "personal",
+        "shopping"
+      ],
+      "createdAt": "2024-01-14T09:15:00.000Z",
+      "updatedAt": "2024-01-14T09:15:00.000Z",
+      "completedAt": null
+    },
+    {
+      "id": "5e40",
+      "title": "autre tache",
+      "description": "autre tache",
+      "priority": "low",
+      "status": "in-progress",
+      "dueDate": "2025-10-18T00:00:00.000Z",
+      "tags": [
+        "shopping",
+        "health"
+      ],
+      "createdAt": "2025-10-06T10:18:07.703Z",
+      "updatedAt": "2025-10-06T10:18:07.703Z",
+      "completedAt": null
+    }
+  ]
+}

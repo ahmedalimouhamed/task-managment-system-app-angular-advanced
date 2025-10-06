@@ -8,8 +8,7 @@ import { NotificationComponent } from './shared/components/notification-componen
 @Component({
   selector: 'app-root',
   imports: [
-    RouterOutlet, 
-    HeaderComponent, 
+    RouterOutlet,  
     NavigationComponent, 
     NotificationComponent
   ],

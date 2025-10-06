@@ -94,7 +94,7 @@ export class TaskForm implements OnInit {
 
       try{
         if(this.isEditMode && this.currentTaskId){
-          this.taskService.updatTask(this.currentTaskId, taskData);
+          this.taskService.updateTask(this.currentTaskId, taskData);
           this.notificationService.success(
             'Tâche mise à jour',
             'la tâche a été modifiée avec succès'

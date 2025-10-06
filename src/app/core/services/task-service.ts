@@ -1,19 +1,25 @@
-import { Injectable, signal, computed, effect, Signal } from '@angular/core';
+import { Injectable, signal, computed, effect, Signal, inject } from '@angular/core';
 import {Task, TaskFilters, TaskStats} from '../../models/task'
+import { TaskApiService } from './task-api-service';
+import { NotificationService } from './notification-service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class TaskService {
-  private tasksSignal = signal<Task[]>(this.loadFromLocalStorage());
-  private filtersSignal = signal<TaskFilters>(this.getDefaultFilters());
+  private taskApi = inject(TaskApiService);
+  private notificationService = inject(NotificationService);
 
+  private tasksSignal = signal<Task[]>([]);
+  private filtersSignal = signal<TaskFilters>(this.getDefaultFilters());
+  private isLoading = signal(false);
   private priorities = ['low', 'medium', 'high'] as const;
-  private statuses = ['todo', 'in-progress', 'complered'] as const;
+  private statuses = ['todo', 'in-progress', 'completed'] as const;
   private defaultTags = ['work', 'personal', 'shopping', 'health', 'learning'];
 
   public tasks = this.tasksSignal.asReadonly();
   public filters = this.filtersSignal.asReadonly();
+  public loading = this.isLoading.asReadonly();
 
   public filteredTasks: Signal<Task[]> = computed(() => {
     const tasks = this.tasks();
@@ -47,41 +53,80 @@ export class TaskService {
   });
 
   constructor(){
-    effect(() => {
-      const tasks = this.tasks();
-      this.saveToLocalStorage(tasks);
-    });
+    this.loadTasks()
+  }
+
+  loadTasks(): void{
+    this.isLoading.set(true);
+    this.taskApi.getAllTasks().subscribe({
+      next: (tasks) => {
+        this.tasksSignal.set(tasks);
+        this.isLoading.set(false);
+      },
+
+      error: error => {
+        this.notificationService.error('Erreur', 'Impossible d charger les taches');
+        this.isLoading.set(false)
+        console.error('Error loading tasks : ', error);
+      }
+    })
   }
 
   addTask(taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'completedAt'>): void{
-    const newTask: Task = {
+    const newTask: Omit<Task, 'id'> = {
       ...taskData,
-      id: this.generateId(),
       createdAt: new Date(),
       updatedAt: new Date(),
-      completedAt: null
+      completedAt: taskData.status === 'completed' ? new Date() : null
     };
 
-    this.tasksSignal.update(tasks => [...tasks, newTask]);
+    this.taskApi.createTask(newTask).subscribe({
+      next: (task) => {
+        this.tasksSignal.update(tasks => [...tasks, task]);
+        this.notificationService.success('Succès', 'Tache créé avec succès');
+      },
+
+      error: (error) => {
+        this.notificationService.error('erreur', 'Impossible de créer la tâche');
+        console.error('Error creating task', error);
+      }
+    })
   }
 
-  updatTask(id: string, updates: Partial<Task>): void{
-    this.tasksSignal.update(tasks => 
-      tasks.map(task => 
-        task.id === id
-          ? {
-            ...task,
-            ...updates,
-            updatedAt: new Date(),
-            completedAt: updates.status === 'completed' ? new Date() : task.completedAt
-          }
-          : task
-      )
-    )
+  updateTask(id: string, updates: Partial<Task>): void{
+
+    const updateData = {
+      ...updates,
+      updatedAt: new Date(),
+      completedAt: updates.status === 'completed' ? new Date() : undefined
+    };
+
+    this.taskApi.updateTask(id, updateData).subscribe({
+      next: (updatedTask) => {
+        this.tasksSignal.update(tasks => 
+          tasks.map(task => task.id === id ? updatedTask : task)
+        );
+        this.notificationService.success('succès', 'tâche mise à jour');
+      },
+      error: (error) => {
+        this.notificationService.error('Erreur', 'Impossible de mettre à jour la tâche');
+        console.error('Error updating task', error);
+      }
+    })
   }
 
   deleteTask(id: string): void{
-    this.tasksSignal.update(tasks => tasks.filter(task => task.id !== id));
+    this.taskApi.deleteTask(id).subscribe({
+      next: () => {
+        this.tasksSignal.update(tasks => tasks.filter(task => task.id !== id));
+        this.notificationService.success('Succès', 'Tâche supprimé');
+      },
+
+      error: (error) => {
+        this.notificationService.error('Erreur', 'Impossible de supprimer la tâche');
+        console.error('Error deleting task : ', error);
+      }
+    })
   }
 
   updateFilters(filters: Partial<TaskFilters>):void{
@@ -129,10 +174,6 @@ export class TaskService {
     return priorityOrder[a] - priorityOrder[b];
   }
 
-  private generateId(): string{
-    return Date.now().toString() + Math.random().toString(36).substr(2, 9);
-  }
-
   private getDefaultFilters(): TaskFilters{
     return {
       search: '',
@@ -143,28 +184,4 @@ export class TaskService {
       sortOrder: 'asc'
     };
   }
-
-  private loadFromLocalStorage(): Task[]{
-    if(typeof window !== 'undefined' && window.localStorage){
-      const saved = localStorage.getItem('task-manager-tasks');
-      if(saved){
-        const tasks = JSON.parse(saved);
-        return tasks.map((task: any) => ({
-          ...task,
-          dueDate: task.dueDate ? new Date(task.dueDate) : null,
-          createdDate: new Date(task.createdAt),
-          updatedAt: new Date(task.createdAt),
-          completedAt: task.comptetedAt ? new Date(task.completedAt) : null
-        }))
-      }
-    }
-    return [];
-  }
-
-  private saveToLocalStorage(tasks: Task[]): void{
-    if(typeof window !== 'undefined' && window.localStorage){
-      localStorage.setItem('task-manager-tasks', JSON.stringify(tasks));
-    }
-  }
-
 }
